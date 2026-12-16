@@ -59,9 +59,8 @@ function renderCart(){
   const upi = new URLSearchParams({pa:"deepak.k357@ptaxis",pn:"DEEPAK KUMAR",am:subtotal.toFixed(2),cu:"INR",tn:"ELIXIRDEEP Order"});
   const payLink = document.getElementById("payUPI");
   if (payLink) {
-    payLink.addEventListener("click", () => { if (cart.length) playEdSound("pay"); });
     payLink.href = "upi://pay?" + upi.toString();
-    payLink.textContent = cart.length ? "PAY " + money(subtotal) + " VIA UPI APP ↗" : "PAY VIA UPI APP ↗";
+    payLink.textContent = cart.length ? "PAY NOW • " + money(subtotal) + " ↗" : "PAY NOW ↗";
     payLink.setAttribute("aria-disabled", cart.length ? "false" : "true");
     payLink.style.pointerEvents = cart.length ? "auto" : "none";
     payLink.style.opacity = cart.length ? "1" : ".5";
@@ -136,3 +135,5 @@ function playEdSound(kind="tap"){
     });
   }catch(_){/* Sound is optional; checkout must still work if audio is blocked. */}
 }
+
+document.getElementById("payUPI")?.addEventListener("click", () => { if (cart.length) playEdSound("pay"); });
