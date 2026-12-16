@@ -52,8 +52,9 @@ function renderCart(){
       cart.splice(Number(button.dataset.remove),1);renderCart();
     }));
   }
-  const orderText = cart.map(item=>`${item.name} x ${item.qty} — ${money(item.price*item.qty)}`).join("%0A");
-  document.getElementById("orderLink").href = "mailto:hello@elixirdeep.com?subject=ELIXIRDEEP%20Order&body=" + encodeURIComponent("Hello ELIXIRDEEP,%0A%0AI would like to enquire about:%0A" + decodeURIComponent(orderText) + "%0A%0ASubtotal: " + money(subtotal));
+  const orderText = cart.map(item=>`${item.name} x ${item.qty} — ${money(item.price*item.qty)}`).join("\n");
+  const message = "Hello ELIXIRDEEP, I would like to enquire about this order:\n" + orderText + "\nSubtotal: " + money(subtotal);
+  document.getElementById("orderLink").href = "https://wa.me/918882063657?text=" + encodeURIComponent(message);
 }
 
 
