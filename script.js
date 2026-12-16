@@ -29,6 +29,7 @@ document.getElementById("cartBackdrop").addEventListener("click",closeCart);
 document.getElementById("productGrid").addEventListener("click", event => {
   const button = event.target.closest(".add-button");
   if(!button || button.disabled) return;
+  playEdSound("add");
   const existing = cart.find(item => item.id === button.dataset.id);
   if(existing) existing.qty += 1;
   else cart.push({id:button.dataset.id,name:button.dataset.name,price:Number(button.dataset.price),qty:1});
@@ -58,6 +59,7 @@ function renderCart(){
   const upi = new URLSearchParams({pa:"deepak.k357@ptaxis",pn:"DEEPAK KUMAR",am:subtotal.toFixed(2),cu:"INR",tn:"ELIXIRDEEP Order"});
   const payLink = document.getElementById("payUPI");
   if (payLink) {
+    payLink.addEventListener("click", () => { if (cart.length) playEdSound("pay"); });
     payLink.href = "upi://pay?" + upi.toString();
     payLink.textContent = cart.length ? "PAY " + money(subtotal) + " VIA UPI APP ↗" : "PAY VIA UPI APP ↗";
     payLink.setAttribute("aria-disabled", cart.length ? "false" : "true");
@@ -110,3 +112,27 @@ bikeSearch.addEventListener("input",()=>{
   });
   bikeResult.textContent = query ? (visible ? visible + " matching bike model(s)." : "No model found. Contact us to request your bike.") : "Choose your bike to explore compatible accessories.";
 });
+
+
+// Tiny UI sound effects. Audio is created only after a user gesture (browser-safe).
+let edAudioContext;
+function playEdSound(kind="tap"){
+  try{
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx)return;
+    edAudioContext ||= new AudioCtx();
+    if(edAudioContext.state==="suspended") edAudioContext.resume();
+    const now=edAudioContext.currentTime;
+    const notes=kind==="pay"?[740,988]:kind==="add"?[520,780]:[620];
+    notes.forEach((frequency,index)=>{
+      const osc=edAudioContext.createOscillator();
+      const gain=edAudioContext.createGain();
+      osc.type="sine";osc.frequency.setValueAtTime(frequency,now+index*.075);
+      gain.gain.setValueAtTime(.0001,now+index*.075);
+      gain.gain.exponentialRampToValueAtTime(.075,now+index*.075+.012);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+index*.075+.13);
+      osc.connect(gain);gain.connect(edAudioContext.destination);
+      osc.start(now+index*.075);osc.stop(now+index*.075+.15);
+    });
+  }catch(_){/* Sound is optional; checkout must still work if audio is blocked. */}
+}
