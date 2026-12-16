@@ -54,7 +54,7 @@ function renderCart(){
   }
   const orderText = cart.map(item=>`${item.name} x ${item.qty} — ${money(item.price*item.qty)}`).join("\n");
   const message = "Hello ELIXIRDEEP, I would like to enquire about this order:\n" + orderText + "\nSubtotal: " + money(subtotal);
-  document.getElementById("orderLink").href = "https://wa.me/918882063657?text=" + encodeURIComponent(message);
+  document.getElementById("orderLink").href = "https://wa.me/918882066357?text=" + encodeURIComponent(message);
   const upi = new URLSearchParams({pa:"deepak.k357@ptaxis",pn:"DEEPAK KUMAR",am:subtotal.toFixed(2),cu:"INR",tn:"ELIXIRDEEP Order"});
     const query = upi.toString();
     const apps = [
