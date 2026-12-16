@@ -59,6 +59,7 @@ function renderCart(){
   if (payLink) {
     const upi = new URLSearchParams({pa:"deepak.k357@ptaxis",pn:"DEEPAK KUMAR",am:subtotal.toFixed(2),cu:"INR",tn:"ELIXIRDEEP Order"});
     payLink.href = "upi://pay?" + upi.toString();
+    payLink.textContent = cart.length ? "PAY " + money(subtotal) + " NOW ↗" : "PAY NOW ↗";
     payLink.setAttribute("aria-disabled", cart.length ? "false" : "true");
     payLink.style.pointerEvents = cart.length ? "auto" : "none";
     payLink.style.opacity = cart.length ? "1" : ".5";
