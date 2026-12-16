@@ -56,21 +56,14 @@ function renderCart(){
   const message = "Hello ELIXIRDEEP, I would like to enquire about this order:\n" + orderText + "\nSubtotal: " + money(subtotal);
   document.getElementById("orderLink").href = "https://wa.me/918882066357?text=" + encodeURIComponent(message);
   const upi = new URLSearchParams({pa:"deepak.k357@ptaxis",pn:"DEEPAK KUMAR",am:subtotal.toFixed(2),cu:"INR",tn:"ELIXIRDEEP Order"});
-    const query = upi.toString();
-    const apps = [
-      ["payPhonePe","phonepe://pay?","PHONEPE"],
-      ["payGPay","gpay://upi/pay?","GOOGLE PAY"],
-      ["payPaytm","paytmmp://upi/pay?","PAYTM"]
-    ];
-    apps.forEach(([id,scheme,label]) => {
-      const link = document.getElementById(id);
-      if (!link) return;
-      link.href = scheme + query;
-      link.textContent = cart.length ? "PAY " + money(subtotal) + " WITH " + label + " ↗" : "PAY WITH " + label + " ↗";
-      link.setAttribute("aria-disabled", cart.length ? "false" : "true");
-      link.style.pointerEvents = cart.length ? "auto" : "none";
-      link.style.opacity = cart.length ? "1" : ".5";
-    });
+  const payLink = document.getElementById("payUPI");
+  if (payLink) {
+    payLink.href = "upi://pay?" + upi.toString();
+    payLink.textContent = cart.length ? "PAY " + money(subtotal) + " VIA UPI APP ↗" : "PAY VIA UPI APP ↗";
+    payLink.setAttribute("aria-disabled", cart.length ? "false" : "true");
+    payLink.style.pointerEvents = cart.length ? "auto" : "none";
+    payLink.style.opacity = cart.length ? "1" : ".5";
+  }
 }
 
 
