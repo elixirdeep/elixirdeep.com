@@ -281,3 +281,10 @@ body{background-image:radial-gradient(ellipse at 50% -12%,rgba(215,255,67,.075),
 .utr-form button{width:100%;min-height:52px}
 @keyframes swipeShine{0%,55%{transform:translateX(-120%)}80%,100%{transform:translateX(120%)}}
 @media(prefers-reduced-motion:reduce){.swipe-pay:after{animation:none}}
+
+/* Stable swipe-to-pay interaction on iOS Safari, Android Chrome and desktop */
+#cartDrawer .swipe-pay{touch-action:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-tap-highlight-color:transparent;cursor:grab}
+#cartDrawer .swipe-pay:active{cursor:grabbing}
+#cartDrawer .swipe-knob{pointer-events:none!important;transition:none!important}
+#cartDrawer #payUPI[hidden]{display:none!important}
+#cartDrawer #payUPI:not([hidden]){display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:52px!important;margin-top:8px!important}
