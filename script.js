@@ -246,7 +246,7 @@ initRevealAnimations();
   const label = document.getElementById("musicLabel");
   if (!button || !label) return;
   let ctx = null, master = null, noiseBuffer = null, timer = null, step = 0;
-  const bpm = 112;
+  const bpm = 134;
   const stepMs = 60000 / bpm / 4;
 
   function setupAudio() {
@@ -303,14 +303,19 @@ initRevealAnimations();
   function tick() {
     const t = ctx.currentTime + .012;
     const s = step % 16;
-    if ([0, 7, 8, 14].includes(s)) kick(t);
-    if ([4, 12].includes(s)) noiseHit(t, .22, .13, 1250, 1.1);
-    if (s % 2 === 0) noiseHit(t, .035, .035, 7200);
-    if ([0, 3, 6, 8, 11, 14].includes(s)) {
-      const notes = {0:55,3:65.41,6:73.42,8:49,11:65.41,14:82.41};
+    // Faster, more driving original phonk groove with syncopated kicks.
+    if ([0, 3, 6, 8, 10, 14].includes(s)) kick(t);
+    if ([4, 12].includes(s)) noiseHit(t, .28, .16, 1050, 1.2);
+    if ([2, 6, 10, 14].includes(s)) noiseHit(t, .075, .075, 6400);
+    else if (s % 2 === 0) noiseHit(t, .042, .045, 7800);
+    if ([0, 2, 3, 6, 8, 10, 11, 14].includes(s)) {
+      const notes = {0:55,2:55,3:65.41,6:73.42,8:49,10:49,11:65.41,14:82.41};
       bass(t, notes[s]);
     }
-    if ([2, 6, 10, 15].includes(s)) cowbell(t, [2,10].includes(s) ? 587.33 : 698.46);
+    // A repeating minor-key cowbell hook with small variations.
+    const hook = {1:587.33, 4:698.46, 6:783.99, 9:587.33, 11:523.25, 13:698.46, 15:783.99};
+    if (hook[s]) cowbell(t, hook[s]);
+    if (s === 7 || s === 15) noiseHit(t, .095, .12, 3600, 1.4);
     step++;
   }
   async function startMusic() {
