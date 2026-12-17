@@ -92,6 +92,7 @@ async function loadProducts(){
     if(note) note.textContent = "Live catalogue and stock availability from ELIXIRDEEP.";
     const active = document.querySelector(".filter.active");
     applyFilter(active ? active.dataset.filter : "all");
+    initRevealAnimations(); // Make dynamically loaded product cards visible.
   } catch(error) {
     productGrid.innerHTML = '<p class="demo-note">Store catalogue is temporarily unavailable. Please refresh in a moment.</p>';
   }
