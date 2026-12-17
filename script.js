@@ -131,23 +131,67 @@ utrForm?.addEventListener("submit",async event=>{
     cart.splice(0,cart.length);renderCart();checkoutStart.hidden=true;
   }catch(err){error.textContent=err.message||"Network error. Please retry.";submit.disabled=false;submit.textContent="SUBMIT UTR FOR VERIFICATION ↗";}
 });
-const payNowButton=document.getElementById("payNowButton");
+const swipePay=document.getElementById("swipePay");
+const swipeKnob=document.getElementById("swipeKnob");
 const payUPI=document.getElementById("payUPI");
-if(payNowButton&&payUPI){
-  payNowButton.addEventListener("click",()=>{
+if(swipePay&&swipeKnob&&payUPI){
+  let startX=0,startOffset=0,offset=0,dragging=false,completed=false,pointerId=null;
+  const maxOffset=()=>{
+    const trackWidth=swipePay.getBoundingClientRect().width;
+    const knobWidth=swipeKnob.getBoundingClientRect().width||50;
+    return Math.max(0,trackWidth-knobWidth-12);
+  };
+  const paymentHref=()=>{
     const href=payUPI.getAttribute("href")||"";
-    if(!/^upi:\/\//i.test(href)){
-      payNowButton.disabled=true;
-      payNowButton.textContent="PAYMENT LINK UNAVAILABLE";
-      return;
-    }
-    payNowButton.disabled=true;
-    payNowButton.innerHTML='OPENING UPI APP <span aria-hidden="true">↗</span>';
+    return /^upi:\/\//i.test(href)?href:"";
+  };
+  const launchUPI=()=>{
+    const href=paymentHref();
+    if(!href)return false;
+    completed=true;
+    swipePay.classList.add("is-complete");
+    swipePay.setAttribute("aria-label","Opening UPI payment app");
     window.location.assign(href);
-    window.setTimeout(()=>{
-      payNowButton.disabled=false;
-      payNowButton.innerHTML='PAY NOW <span aria-hidden="true">→</span>';
-    },1800);
+    return true;
+  };
+  const resetSwipe=()=>{
+    offset=0;startOffset=0;
+    swipeKnob.style.transform="translate3d(0,0,0)";
+    swipePay.classList.remove("is-ready");
+    swipePay.setAttribute("aria-valuenow","0");
+  };
+  swipePay.addEventListener("pointerdown",event=>{
+    if(completed || (event.pointerType==="mouse" && event.button!==0))return;
+    event.preventDefault();
+    dragging=true;pointerId=event.pointerId;startX=event.clientX;startOffset=offset;
+    try{swipePay.setPointerCapture(event.pointerId);}catch(_){}
+  });
+  swipePay.addEventListener("pointermove",event=>{
+    if(!dragging||completed||event.pointerId!==pointerId)return;
+    event.preventDefault();
+    const limit=maxOffset();
+    offset=Math.min(limit,Math.max(0,startOffset+event.clientX-startX));
+    swipeKnob.style.transform="translate3d("+offset+"px,0,0)";
+    const progress=limit?Math.round(offset/limit*100):0;
+    swipePay.setAttribute("aria-valuenow",String(progress));
+    swipePay.classList.toggle("is-ready",progress>=85);
+  });
+  const finishSwipe=event=>{
+    if(!dragging || (event && event.pointerId!==pointerId))return;
+    dragging=false;pointerId=null;
+    if(offset>=maxOffset()*.85){
+      if(!launchUPI())resetSwipe();
+    }else resetSwipe();
+  };
+  swipePay.addEventListener("pointerup",finishSwipe);
+  swipePay.addEventListener("pointercancel",()=>{dragging=false;pointerId=null;resetSwipe();});
+  swipePay.addEventListener("lostpointercapture",()=>{if(dragging){dragging=false;pointerId=null;resetSwipe();}});
+  swipePay.addEventListener("keydown",event=>{
+    if((event.key==="Enter"||event.key===" ")&&!completed){event.preventDefault();launchUPI();}
+  });
+  payUPI.addEventListener("click",event=>{
+    if(!paymentHref()){event.preventDefault();return;}
+    completed=true;
   });
 }
 
