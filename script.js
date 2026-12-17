@@ -80,7 +80,8 @@ async function loadProducts(){
       const rawDescription = String(product.description || "");
       const marker = rawDescription.match(/^\[\[category:(helmet|accessories|riding-gear|apparel)\]\]\s*/i);
       const explicitCategory = String(product.category || "").toLowerCase();
-      const inferred = /helmet/i.test(product.name || "") ? "helmet" : /jacket|glove|protect|riding gear/i.test(product.name || "") ? "riding-gear" : /tee|shirt|apparel/i.test(product.name || "") ? "apparel" : "accessories";
+      const productName = String(product.name || "");
+      const inferred = /helmet|helmat|helmets/i.test(productName) ? "helmet" : /jacket|glove|protect|riding gear/i.test(productName) ? "riding-gear" : /tee|shirt|apparel/i.test(productName) ? "apparel" : "accessories";
       const category = marker ? marker[1].toLowerCase() : (["helmet","accessories","riding-gear","apparel"].includes(explicitCategory) ? explicitCategory : inferred);
       const cleanDescription = rawDescription.replace(/^\[\[category:(helmet|accessories|riding-gear|apparel)\]\]\s*/i, "");
       const stock = Math.max(0, Number(product.stock) || 0);
