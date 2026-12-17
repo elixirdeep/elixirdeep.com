@@ -113,3 +113,35 @@ body{background-image:radial-gradient(ellipse at 50% -12%,rgba(215,255,67,.075),
 .checkout-success{padding:13px;border:1px solid #d7ff43;border-radius:8px;color:#e6ff9a}
 .cart-foot [hidden]{display:none!important}
 @media(max-width:420px){.checkout-form,.payment-step{padding:13px}.checkout-form input{font-size:16px}}
+
+
+/* iPhone/Safari checkout drawer scrolling fix */
+.cart-drawer{
+  box-sizing:border-box;
+  top:0;
+  bottom:0;
+  height:auto;
+  max-height:100vh;
+  max-height:100dvh;
+  overflow-x:hidden;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  display:block;
+  padding-top:calc(22px + env(safe-area-inset-top));
+  padding-bottom:calc(24px + env(safe-area-inset-bottom));
+  scrollbar-width:thin;
+}
+.cart-head{position:sticky;top:0;z-index:5;background:#171a1e;padding-top:5px;}
+.cart-items{max-height:24vh;max-height:24dvh;overflow-y:auto;flex:none;-webkit-overflow-scrolling:touch;}
+.cart-foot{padding-bottom:calc(18px + env(safe-area-inset-bottom));}
+.checkout-form,.payment-step{scroll-margin-top:18px;}
+.checkout-form input,.checkout-form button{touch-action:pan-y;}
+@media(max-width:800px){
+  .cart-drawer{width:min(520px,100vw);padding-left:20px;padding-right:20px;}
+  .cart-items{max-height:20vh;max-height:20dvh;}
+}
+@media(max-width:420px){
+  .cart-drawer{padding-left:16px;padding-right:16px;}
+  .checkout-form,.payment-step{margin-bottom:12px;}
+}
