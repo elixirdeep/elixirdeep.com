@@ -69,6 +69,16 @@
       <p class="demo-note">Model list is a starting catalogue, not a compatibility guarantee. Confirm exact model year and variant before ordering parts.</p>
     </section>
 
+
+    <section class="bike-products section-wrap" id="bikeProducts" hidden aria-live="polite">
+      <div class="section-heading"><div><p class="eyebrow">COMPATIBLE COLLECTION</p><h2 id="bikeProductsTitle">BIKE <span>ACCESSORIES.</span></h2></div><p id="bikeProductsIntro">Products tagged for your selected motorcycle.</p></div>
+      <button class="text-link bike-back" id="bikeBack" type="button">← BACK TO BIKE LIST</button>
+      <div class="filters bike-product-filters" id="bikeProductFilters" role="group" aria-label="Filter this bike's products">
+        <button class="filter active" data-bike-filter="all">ALL</button><button class="filter" data-bike-filter="crash">CRASH GUARDS</button><button class="filter" data-bike-filter="exhaust">EXHAUST</button><button class="filter" data-bike-filter="accessories">ACCESSORIES</button><button class="filter" data-bike-filter="riding-gear">RIDING GEAR</button>
+      </div>
+      <div class="product-grid" id="bikeProductGrid"></div>
+      <p class="demo-note" id="bikeProductsEmpty" hidden>No products are currently tagged for this bike. Please check back soon.</p>
+    </section>
     <section class="shop section-wrap" id="shop">
       <div class="section-heading"><div><p class="eyebrow">THE COLLECTION</p><h2>SHOP <span>GEAR.</span></h2></div><p>Useful gear. Clean design.<br>Ready for your next ride.</p></div>
       <div class="filters" role="group" aria-label="Filter products">
