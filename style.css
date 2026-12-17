@@ -179,3 +179,34 @@ body{background-image:radial-gradient(ellipse at 50% -12%,rgba(215,255,67,.075),
 .checkout-form{min-height:min-content;overflow:visible;}
 .checkout-form input,.checkout-form button{touch-action:manipulation;}
 @media(max-width:800px){.cart-drawer{width:100vw!important;padding-left:16px!important;padding-right:16px!important;}}
+
+
+/* Payment confirmation layout repair: stack every payment detail vertically on mobile */
+.cart-foot{display:block!important;width:100%!important;min-width:0!important;}
+.payment-step{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  gap:10px!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  overflow-wrap:anywhere;
+}
+.payment-step>*{display:block!important;position:static!important;float:none!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;margin:0!important;}
+.payment-step h3{display:block!important;line-height:1.2!important;overflow-wrap:anywhere;padding:0!important;}
+.payment-step h3 span{display:inline!important;overflow-wrap:anywhere;}
+.payment-step p{white-space:normal!important;overflow-wrap:anywhere;word-break:normal!important;line-height:1.65!important;}
+.payment-step #payUPI,.payment-step #paymentDone{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:54px!important;
+  padding:16px 12px!important;
+  white-space:normal!important;
+  text-align:center!important;
+  overflow-wrap:anywhere;
+  flex:none!important;
+}
