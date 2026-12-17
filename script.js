@@ -77,10 +77,15 @@ async function loadProducts(){
     const data = await response.json();
     products.splice(0, products.length, ...(data.items || []));
     productGrid.innerHTML = products.map(product => {
-      const category = ["safety","accessories","apparel"].includes(String(product.category || "").toLowerCase()) ? String(product.category).toLowerCase() : "accessories";
+      const rawDescription = String(product.description || "");
+      const marker = rawDescription.match(/^\\[\\[category:(helmet|accessories|riding-gear|apparel)\\]\\]\\s*/i);
+      const explicitCategory = String(product.category || "").toLowerCase();
+      const inferred = /helmet/i.test(product.name || "") ? "helmet" : /jacket|glove|protect|riding gear/i.test(product.name || "") ? "riding-gear" : /tee|shirt|apparel/i.test(product.name || "") ? "apparel" : "accessories";
+      const category = marker ? marker[1].toLowerCase() : (["helmet","accessories","riding-gear","apparel"].includes(explicitCategory) ? explicitCategory : inferred);
+      const cleanDescription = rawDescription.replace(/^\\[\\[category:(helmet|accessories|riding-gear|apparel)\\]\\]\\s*/i, "");
       const stock = Math.max(0, Number(product.stock) || 0);
       const image = product.image_url ? '<img src="' + escapeHTML(product.image_url) + '" alt="' + escapeHTML(product.name) + '" loading="lazy">' : '<div class="product-symbol">ED</div>';
-      return '<article class="product-card" data-category="' + category + '"><div class="product-visual">' + image + '</div><div class="product-info"><div><h3>' + escapeHTML(product.name) + '</h3><p>' + escapeHTML(product.description || "ELIXIRDEEP riding essential") + '</p></div><strong>' + money(Number(product.price) || 0) + '</strong></div><button class="add-button" data-id="' + escapeHTML(product.id) + '" data-name="' + escapeHTML(product.name) + '" data-price="' + (Number(product.price) || 0) + '" ' + (stock < 1 ? "disabled" : "") + '>' + (stock < 1 ? "OUT OF STOCK" : "ADD TO BAG") + ' <span>＋</span></button></article>';
+      return '<article class="product-card reveal" data-category="' + category + '"><div class="product-visual">' + image + '</div><div class="product-info"><div><h3>' + escapeHTML(product.name) + '</h3><p>' + escapeHTML(cleanDescription || "ELIXIRDEEP riding essential") + '</p></div><strong>' + money(Number(product.price) || 0) + '</strong></div><button class="add-button" data-id="' + escapeHTML(product.id) + '" data-name="' + escapeHTML(product.name) + '" data-price="' + (Number(product.price) || 0) + '" ' + (stock < 1 ? "disabled" : "") + '>' + (stock < 1 ? "OUT OF STOCK" : "ADD TO BAG") + ' <span>＋</span></button></article>';
     }).join("") || '<p class="demo-note">New products coming soon. Please check back.</p>';
     const note = document.querySelector("#shop .demo-note");
     if(note) note.textContent = "Live catalogue and stock availability from ELIXIRDEEP.";
@@ -137,3 +142,16 @@ function playEdSound(kind="tap"){
 }
 
 document.getElementById("payUPI")?.addEventListener("click", () => { if (cart.length) playEdSound("pay"); });
+
+
+// Scroll reveal: subtle entrance animation, safe for reduced-motion users.
+function initRevealAnimations(){
+  const items=document.querySelectorAll(".reveal:not([data-reveal-ready])");
+  if(!("IntersectionObserver" in window)){items.forEach(el=>el.classList.add("is-visible"));return;}
+  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+    if(entry.isIntersecting){entry.target.classList.add("is-visible");observer.unobserve(entry.target);}
+  }),{threshold:.12,rootMargin:"0px 0px -35px 0px"});
+  items.forEach(el=>{el.dataset.revealReady="1";observer.observe(el);});
+}
+document.addEventListener("DOMContentLoaded",initRevealAnimations);
+initRevealAnimations();
