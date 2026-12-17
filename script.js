@@ -60,6 +60,7 @@ function renderCart(){
 const checkoutStart=document.getElementById("checkoutStart");
 const checkoutForm=document.getElementById("checkoutForm");
 let activeOrderNumber="";
+let activeUpiUrl="";
 checkoutStart?.addEventListener("click",()=>{
   if(!cart.length)return;
   checkoutForm.hidden=false;
@@ -95,8 +96,12 @@ checkoutForm?.addEventListener("submit",async event=>{
     if(!response.ok)throw new Error(result.error||"Could not save your order. Please try again.");
     activeOrderNumber=result.order_number;
     document.getElementById("paymentOrder").textContent=result.order_number;
-    document.getElementById("paymentTotal").textContent=money(Number(result.total));
-    document.getElementById("payUPI").href=result.upi_url;
+    const orderTotal=Number(result.total);
+    if(!Number.isFinite(orderTotal)||orderTotal<=0)throw new Error("Invalid order total. Please contact the store.");
+    document.getElementById("paymentTotal").textContent=money(orderTotal);
+    const upiParams=new URLSearchParams({pa:"deepak.k357@ptaxis",pn:"ELIXIRDEEP",am:orderTotal.toFixed(2),cu:"INR",tn:"Order "+result.order_number});
+    activeUpiUrl="upi://pay?"+upiParams.toString();
+    document.getElementById("payUPI").href=activeUpiUrl;
     checkoutForm.hidden=true;
     document.getElementById("paymentStep").hidden=false;
   }catch(err){
@@ -135,8 +140,8 @@ const payNowButton=document.getElementById("payNowButton");
 const payUPI=document.getElementById("payUPI");
 if(payNowButton&&payUPI){
   const paymentHref=()=>{
-    const href=payUPI.getAttribute("href")||"";
-    return /^upi:\/\//i.test(href)?href:"";
+    const href=activeUpiUrl||payUPI.getAttribute("href")||"";
+    return href.toLowerCase().startsWith("upi://")?href:"";
   };
   payNowButton.addEventListener("click",()=>{
     const href=paymentHref();
