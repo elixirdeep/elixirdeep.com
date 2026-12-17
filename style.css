@@ -147,3 +147,35 @@ body{background-image:radial-gradient(ellipse at 50% -12%,rgba(215,255,67,.075),
 }
 
 .cart-open .music-toggle{display:none!important;}
+
+
+/* Robust iOS checkout: keep header fixed and make the entire order form independently scrollable */
+.cart-drawer{
+  display:flex!important;
+  flex-direction:column!important;
+  height:100vh!important;
+  height:100dvh!important;
+  max-height:100vh!important;
+  max-height:100dvh!important;
+  overflow:hidden!important;
+  min-height:0!important;
+  padding-top:calc(18px + env(safe-area-inset-top))!important;
+  padding-bottom:calc(14px + env(safe-area-inset-bottom))!important;
+  overscroll-behavior:contain;
+  touch-action:pan-y;
+}
+.cart-head{flex:0 0 auto!important;position:relative!important;}
+.cart-items{flex:0 0 auto!important;max-height:16dvh!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;}
+.cart-foot{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior-y:contain;
+  touch-action:pan-y;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom))!important;
+}
+.checkout-form{min-height:min-content;overflow:visible;}
+.checkout-form input,.checkout-form button{touch-action:manipulation;}
+@media(max-width:800px){.cart-drawer{width:100vw!important;padding-left:16px!important;padding-right:16px!important;}}
