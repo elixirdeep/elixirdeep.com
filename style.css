@@ -288,3 +288,32 @@ body{background-image:radial-gradient(ellipse at 50% -12%,rgba(215,255,67,.075),
 #cartDrawer .swipe-knob{pointer-events:none!important;transition:none!important}
 #cartDrawer #payUPI[hidden]{display:none!important}
 #cartDrawer #payUPI:not([hidden]){display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:52px!important;margin-top:8px!important}
+
+
+/* Clean tap-to-pay button: replaces the broken swipe slider */
+#cartDrawer .pay-now-button{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:12px!important;
+  width:100%!important;
+  min-height:64px!important;
+  height:auto!important;
+  box-sizing:border-box!important;
+  margin:8px 0 4px!important;
+  padding:18px 20px!important;
+  border:1px solid rgba(215,255,67,.85)!important;
+  border-radius:12px!important;
+  background:linear-gradient(105deg,#e1ff65,#c6f13b)!important;
+  color:#101114!important;
+  font:800 16px/1.2 "DM Sans",sans-serif!important;
+  letter-spacing:1.8px!important;
+  text-align:center!important;
+  white-space:normal!important;
+  box-shadow:0 0 22px rgba(215,255,67,.22),0 8px 22px rgba(0,0,0,.2)!important;
+  cursor:pointer!important;
+  -webkit-tap-highlight-color:transparent;
+}
+#cartDrawer .pay-now-button span{display:inline!important;width:auto!important;font-size:22px!important;line-height:1!important}
+#cartDrawer .pay-now-button:active{transform:scale(.985)}
+#cartDrawer .pay-now-button:disabled{opacity:.7;cursor:wait}
