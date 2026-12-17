@@ -54,7 +54,7 @@ function renderCart(){
     }));
   }
   const startButton=document.getElementById("checkoutStart");
-  if(startButton) startButton.disabled=!cart.length;
+  if(startButton){startButton.disabled=!cart.length;if(cart.length){startButton.hidden=false;document.getElementById("checkoutSuccess").hidden=true;}}
 }
 
 const checkoutStart=document.getElementById("checkoutStart");
