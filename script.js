@@ -85,7 +85,7 @@ async function loadProducts(){
     if(note) note.textContent = "Live catalogue and stock availability from ELIXIRDEEP.";
     const active = document.querySelector(".filter.active");
     applyFilter(active ? active.dataset.filter : "all");
-    initRevealAnimations(); // Make dynamically loaded product cards visible.
+    initProductGalleries(productGrid);\n    initRevealAnimations(); // Make dynamically loaded product cards visible.
     if(selectedBikeModel) renderBikeProducts();
   } catch(error) {
     productGrid.innerHTML = '<p class="demo-note">Store catalogue is temporarily unavailable. Please refresh in a moment.</p>';
@@ -116,8 +116,32 @@ function productCardHTML(product){
   const category = marker ? marker[1].toLowerCase() : (["helmet","accessories","riding-gear","apparel"].includes(explicit) ? explicit : inferred);
   const clean = raw.replace(/^\[\[category:(helmet|accessories|riding-gear|apparel)\]\]\s*/i, "").replace(/\[\[bike:[^\]]+\]\]/gi, "").trim();
   const stock = Math.max(0, Number(product.stock) || 0);
-  const image = product.image_url ? '<img src="' + escapeHTML(product.image_url) + '" alt="' + escapeHTML(name) + '" loading="lazy">' : '<div class="product-symbol">ED</div>';
-  return '<article class="product-card reveal" data-category="' + category + '"><div class="product-visual">' + image + '</div><div class="product-info"><div><h3>' + escapeHTML(name) + '</h3><p>' + escapeHTML(clean || "ELIXIRDEEP riding essential") + '</p></div><strong>' + money(Number(product.price) || 0) + '</strong></div><button class="add-button" data-id="' + escapeHTML(product.id) + '" data-name="' + escapeHTML(name) + '" data-price="' + (Number(product.price) || 0) + '" ' + (stock < 1 ? "disabled" : "") + '>' + (stock < 1 ? "OUT OF STOCK" : "ADD TO BAG") + ' <span>＋</span></button></article>';
+  const imageList = Array.isArray(product.images) ? product.images : (Array.isArray(product.image_urls) ? product.image_urls : String(product.image_url || "").split(/[\\n,;]+/));
+  const images = [...new Set(imageList.map(value => String(value || "").trim()).filter(value => /^https?:\\/\\//i.test(value)))];
+  const gallery = images.length ? '<div class="product-visual product-gallery" data-gallery><div class="gallery-track">' + images.map((url,index) => '<img src="' + escapeHTML(url) + '" alt="' + escapeHTML(name) + ' — image ' + (index+1) + '" loading="lazy" class="' + (index===0?'active':'') + '">').join('') + '</div>' + (images.length>1 ? '<button class="gallery-arrow gallery-prev" type="button" aria-label="Previous image">‹</button><button class="gallery-arrow gallery-next" type="button" aria-label="Next image">›</button><div class="gallery-dots">' + images.map((_,index) => '<button type="button" class="gallery-dot ' + (index===0?'active':'') + '" data-slide="' + index + '" aria-label="Show image ' + (index+1) + '"></button>').join('') + '</div><span class="gallery-count">1 / ' + images.length + '</span>' : '') + '</div>' : '<div class="product-visual"><div class="product-symbol">ED</div></div>';
+  return '<article class="product-card reveal" data-category="' + category + '">' + gallery + '<div class="product-info"><div><h3>' + escapeHTML(name) + '</h3><p>' + escapeHTML(clean || "ELIXIRDEEP riding essential") + '</p></div><strong>' + money(Number(product.price) || 0) + '</strong></div><button class="add-button" data-id="' + escapeHTML(product.id) + '" data-name="' + escapeHTML(name) + '" data-price="' + (Number(product.price) || 0) + '" ' + (stock < 1 ? "disabled" : "") + '>' + (stock < 1 ? "OUT OF STOCK" : "ADD TO BAG") + ' <span>＋</span></button></article>';
+}
+function initProductGalleries(root=document){
+  root.querySelectorAll("[data-gallery]:not([data-gallery-ready])").forEach(gallery=>{
+    const slides=[...gallery.querySelectorAll(".gallery-track img")];
+    if(slides.length<2)return;
+    let current=0, timer;
+    const show=index=>{
+      current=(index+slides.length)%slides.length;
+      slides.forEach((img,i)=>img.classList.toggle("active",i===current));
+      gallery.querySelectorAll(".gallery-dot").forEach((dot,i)=>dot.classList.toggle("active",i===current));
+      const count=gallery.querySelector(".gallery-count"); if(count)count.textContent=(current+1)+" / "+slides.length;
+    };
+    const stop=()=>{if(timer)clearInterval(timer);};
+    const start=()=>{stop();if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)timer=setInterval(()=>show(current+1),3500);};
+    gallery.querySelector(".gallery-prev")?.addEventListener("click",()=>{show(current-1);start();});
+    gallery.querySelector(".gallery-next")?.addEventListener("click",()=>{show(current+1);start();});
+    gallery.querySelectorAll(".gallery-dot").forEach(dot=>dot.addEventListener("click",()=>{show(Number(dot.dataset.slide));start();}));
+    let touchX=0;
+    gallery.addEventListener("touchstart",event=>{touchX=event.changedTouches[0].clientX;},{passive:true});
+    gallery.addEventListener("touchend",event=>{const dx=event.changedTouches[0].clientX-touchX;if(Math.abs(dx)>35){show(current+(dx<0?1:-1));start();}},{passive:true});
+    gallery.dataset.galleryReady="1";start();
+  });
 }
 function renderBikeProducts(){
   const matched = products.filter(product => productMatchesBike(product, selectedBikeModel));
@@ -131,7 +155,7 @@ function renderBikeProducts(){
   });
   bikeProductGrid.innerHTML = visible.map(productCardHTML).join("");
   document.getElementById("bikeProductsEmpty").hidden = visible.length > 0;
-  initRevealAnimations();
+  initProductGalleries(bikeProductGrid);\n  initRevealAnimations();
 }
 function selectBike(name){
   bikeButtons.forEach(button=>button.classList.toggle("selected",button.textContent===name));
