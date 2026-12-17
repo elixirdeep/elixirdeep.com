@@ -85,7 +85,9 @@ checkoutForm?.addEventListener("submit",async event=>{
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
         name:data.get("name"),phone:data.get("phone"),email:data.get("email"),
-        address,items:cart.map(item=>({id:item.id,qty:item.qty}))
+        address,house:data.get("house"),street:data.get("street"),landmark:data.get("landmark"),
+        pincode:data.get("pincode"),city:data.get("city"),state:data.get("state"),
+        items:cart.map(item=>({id:item.id,qty:item.qty}))
       })
     });
     const result=await response.json();
