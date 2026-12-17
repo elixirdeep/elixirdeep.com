@@ -78,11 +78,11 @@ async function loadProducts(){
     products.splice(0, products.length, ...(data.items || []));
     productGrid.innerHTML = products.map(product => {
       const rawDescription = String(product.description || "");
-      const marker = rawDescription.match(/^\\[\\[category:(helmet|accessories|riding-gear|apparel)\\]\\]\\s*/i);
+      const marker = rawDescription.match(/^\[\[category:(helmet|accessories|riding-gear|apparel)\]\]\s*/i);
       const explicitCategory = String(product.category || "").toLowerCase();
       const inferred = /helmet/i.test(product.name || "") ? "helmet" : /jacket|glove|protect|riding gear/i.test(product.name || "") ? "riding-gear" : /tee|shirt|apparel/i.test(product.name || "") ? "apparel" : "accessories";
       const category = marker ? marker[1].toLowerCase() : (["helmet","accessories","riding-gear","apparel"].includes(explicitCategory) ? explicitCategory : inferred);
-      const cleanDescription = rawDescription.replace(/^\\[\\[category:(helmet|accessories|riding-gear|apparel)\\]\\]\\s*/i, "");
+      const cleanDescription = rawDescription.replace(/^\[\[category:(helmet|accessories|riding-gear|apparel)\]\]\s*/i, "");
       const stock = Math.max(0, Number(product.stock) || 0);
       const image = product.image_url ? '<img src="' + escapeHTML(product.image_url) + '" alt="' + escapeHTML(product.name) + '" loading="lazy">' : '<div class="product-symbol">ED</div>';
       return '<article class="product-card reveal" data-category="' + category + '"><div class="product-visual">' + image + '</div><div class="product-info"><div><h3>' + escapeHTML(product.name) + '</h3><p>' + escapeHTML(cleanDescription || "ELIXIRDEEP riding essential") + '</p></div><strong>' + money(Number(product.price) || 0) + '</strong></div><button class="add-button" data-id="' + escapeHTML(product.id) + '" data-name="' + escapeHTML(product.name) + '" data-price="' + (Number(product.price) || 0) + '" ' + (stock < 1 ? "disabled" : "") + '>' + (stock < 1 ? "OUT OF STOCK" : "ADD TO BAG") + ' <span>＋</span></button></article>';
