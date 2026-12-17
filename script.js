@@ -238,3 +238,111 @@ function initRevealAnimations(){
 }
 document.addEventListener("DOMContentLoaded",initRevealAnimations);
 initRevealAnimations();
+
+// Original, lightweight phonk-inspired background loop (synthesized in-browser).
+// iPhone/Safari requires a user tap before audio can start.
+(() => {
+  const button = document.getElementById("musicToggle");
+  const label = document.getElementById("musicLabel");
+  if (!button || !label) return;
+  let ctx = null, master = null, noiseBuffer = null, timer = null, step = 0;
+  const bpm = 112;
+  const stepMs = 60000 / bpm / 4;
+
+  function setupAudio() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) throw new Error("Web Audio is not supported in this browser.");
+    if (ctx) return;
+    ctx = new AudioCtx();
+    master = ctx.createGain();
+    master.gain.value = 0;
+    master.connect(ctx.destination);
+    const length = Math.floor(ctx.sampleRate * .25);
+    noiseBuffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
+  }
+
+  function envelope(gain, start, peak, attack, decay) {
+    gain.gain.setValueAtTime(.0001, start);
+    gain.gain.exponentialRampToValueAtTime(Math.max(.0002, peak), start + attack);
+    gain.gain.exponentialRampToValueAtTime(.0001, start + attack + decay);
+  }
+  function kick(t) {
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(145, t);
+    osc.frequency.exponentialRampToValueAtTime(42, t + .16);
+    envelope(gain, t, .72, .006, .18);
+    osc.connect(gain); gain.connect(master); osc.start(t); osc.stop(t + .21);
+  }
+  function noiseHit(t, peak, duration, cutoff, q=0.7) {
+    const src = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+    src.buffer = noiseBuffer;
+    filter.type = "highpass"; filter.frequency.value = cutoff; filter.Q.value = q;
+    envelope(gain, t, peak, .003, duration);
+    src.connect(filter); filter.connect(gain); gain.connect(master);
+    src.start(t); src.stop(t + duration + .025);
+  }
+  function bass(t, frequency) {
+    const osc = ctx.createOscillator(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+    osc.type = "sawtooth"; osc.frequency.setValueAtTime(frequency, t);
+    filter.type = "lowpass"; filter.frequency.setValueAtTime(190, t); filter.frequency.exponentialRampToValueAtTime(75, t + .19);
+    envelope(gain, t, .19, .008, .2);
+    osc.connect(filter); filter.connect(gain); gain.connect(master);
+    osc.start(t); osc.stop(t + .24);
+  }
+  function cowbell(t, frequency) {
+    [1, 1.48].forEach((ratio, index) => {
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = "square"; osc.frequency.value = frequency * ratio;
+      envelope(gain, t, index ? .035 : .05, .002, .085);
+      osc.connect(gain); gain.connect(master); osc.start(t); osc.stop(t + .105);
+    });
+  }
+  function tick() {
+    const t = ctx.currentTime + .012;
+    const s = step % 16;
+    if ([0, 7, 8, 14].includes(s)) kick(t);
+    if ([4, 12].includes(s)) noiseHit(t, .22, .13, 1250, 1.1);
+    if (s % 2 === 0) noiseHit(t, .035, .035, 7200);
+    if ([0, 3, 6, 8, 11, 14].includes(s)) {
+      const notes = {0:55,3:65.41,6:73.42,8:49,11:65.41,14:82.41};
+      bass(t, notes[s]);
+    }
+    if ([2, 6, 10, 15].includes(s)) cowbell(t, [2,10].includes(s) ? 587.33 : 698.46);
+    step++;
+  }
+  async function startMusic() {
+    setupAudio();
+    if (ctx.state === "suspended") await ctx.resume();
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setTargetAtTime(.16, ctx.currentTime, .12);
+    if (timer) clearInterval(timer);
+    step = 0; tick(); timer = setInterval(tick, stepMs);
+    button.classList.add("is-playing");
+    button.setAttribute("aria-pressed", "true");
+    button.setAttribute("aria-label", "Pause background phonk music");
+    label.textContent = "PHONK PLAYING";
+    try { localStorage.setItem("edMusicEnabled", "1"); } catch (_) {}
+  }
+  function stopMusic() {
+    if (timer) clearInterval(timer);
+    timer = null;
+    if (ctx && master) master.gain.setTargetAtTime(.0001, ctx.currentTime, .045);
+    button.classList.remove("is-playing");
+    button.setAttribute("aria-pressed", "false");
+    button.setAttribute("aria-label", "Play background phonk music");
+    label.textContent = "PLAY PHONK";
+    try { localStorage.setItem("edMusicEnabled", "0"); } catch (_) {}
+  }
+  button.addEventListener("click", async () => {
+    if (timer) { stopMusic(); return; }
+    try { await startMusic(); }
+    catch (_) { label.textContent = "TAP TO RETRY"; }
+  });
+  try {
+    if (localStorage.getItem("edMusicEnabled") === "1") label.textContent = "TAP TO RESUME";
+  } catch (_) {}
+})();
+
