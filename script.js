@@ -61,6 +61,7 @@ const checkoutStart=document.getElementById("checkoutStart");
 const checkoutForm=document.getElementById("checkoutForm");
 let activeOrderNumber="";
 let activeUpiUrl="";
+let activeOrderTotal=0;
 checkoutStart?.addEventListener("click",()=>{
   if(!cart.length)return;
   checkoutForm.hidden=false;
@@ -98,9 +99,9 @@ checkoutForm?.addEventListener("submit",async event=>{
     document.getElementById("paymentOrder").textContent=result.order_number;
     const orderTotal=Number(result.total);
     if(!Number.isFinite(orderTotal)||orderTotal<=0)throw new Error("Invalid order total. Please contact the store.");
+    activeOrderTotal=orderTotal;
     document.getElementById("paymentTotal").textContent=money(orderTotal);
-    const upiParams=new URLSearchParams({pa:"deepak.k357@ptaxis",pn:"ELIXIRDEEP",am:orderTotal.toFixed(2),cu:"INR",tn:"Order "+result.order_number});
-    activeUpiUrl="upi://pay?"+upiParams.toString();
+    activeUpiUrl=buildUpiPaymentUrl();
     document.getElementById("payUPI").href=activeUpiUrl;
     checkoutForm.hidden=true;
     document.getElementById("paymentStep").hidden=false;
@@ -136,18 +137,27 @@ utrForm?.addEventListener("submit",async event=>{
     cart.splice(0,cart.length);renderCart();checkoutStart.hidden=true;
   }catch(err){error.textContent=err.message||"Network error. Please retry.";submit.disabled=false;submit.textContent="SUBMIT UTR FOR VERIFICATION ↗";}
 });
+function buildUpiPaymentUrl(){
+  const total=Number(activeOrderTotal);
+  if(!activeOrderNumber||!Number.isFinite(total)||total<=0)return "";
+  const params=new URLSearchParams({
+    pa:"deepak.k357@ptaxis",pn:"ELIXIRDEEP",
+    am:total.toFixed(2),cu:"INR",tn:"Order "+activeOrderNumber
+  });
+  return "upi://pay?"+params.toString();
+}
 const payNowButton=document.getElementById("payNowButton");
 const payUPI=document.getElementById("payUPI");
 if(payNowButton&&payUPI){
   const paymentHref=()=>{
-    const href=activeUpiUrl||payUPI.getAttribute("href")||"";
+    const href=buildUpiPaymentUrl()||activeUpiUrl||payUPI.getAttribute("href")||"";
     return href.toLowerCase().startsWith("upi://")?href:"";
   };
   payNowButton.addEventListener("click",()=>{
     const href=paymentHref();
     if(!href){
-      payNowButton.textContent="PAYMENT LINK UNAVAILABLE";
-      payNowButton.disabled=true;
+      payNowButton.textContent="PLEASE SAVE ORDER FIRST";
+      payNowButton.disabled=false;
       return;
     }
     payNowButton.disabled=true;
