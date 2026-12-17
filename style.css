@@ -306,3 +306,10 @@ body{background-image:radial-gradient(ellipse at 50% -12%,rgba(215,255,67,.075),
 #cartDrawer .pay-now-button:active{transform:scale(.985)}
 #cartDrawer .pay-now-button:disabled{opacity:.7;cursor:wait}
 #cartDrawer #payUPI[hidden]{display:none!important}
+
+
+/* Bike model names stay hidden until a visitor searches */
+.bike-groups{display:none!important}
+.bike-suggestions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.bike-suggestions[hidden],.bike-suggestions .bike-tag[hidden]{display:none!important}
+#productGrid .product-card[hidden]{display:none!important}
