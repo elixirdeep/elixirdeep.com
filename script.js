@@ -178,8 +178,10 @@ async function loadProducts(){
     productGrid.innerHTML = products.map(productCardHTML).join('') || '<p class="demo-note">New products coming soon. Please check back.</p>';
     const note = document.querySelector("#shop .demo-note");
     if(note) note.textContent = "Live catalogue and stock availability from ELIXIRDEEP.";
-    const active = document.querySelector(".filter.active");
-    applyFilter(active ? active.dataset.filter : "all");
+    const active = document.querySelector("#shop .filter.active");
+    const activeFilter = active ? active.dataset.filter : "all";
+    applyFilter(activeFilter);
+    document.querySelectorAll("#shop .filter").forEach(button=>button.classList.toggle("active",button.dataset.filter===activeFilter));
     initProductGalleries(productGrid);
     initRevealAnimations(); // Make dynamically loaded product cards visible.
     if(selectedBikeModel) renderBikeProducts();
@@ -192,7 +194,9 @@ setInterval(loadProducts, 60000);
 
 const bikeSearch = document.getElementById("bikeSearch");
 const bikeResult = document.getElementById("bikeResult");
-const bikeButtons = [...document.querySelectorAll(".bike-tag")];
+const bikeSuggestions = document.getElementById("bikeSuggestions");
+const bikeButtons = [...document.querySelectorAll(".bike-groups .bike-tag")];
+bikeButtons.forEach(button=>{button.hidden=true;bikeSuggestions.appendChild(button);});
 
 function normalizeBikeName(value){
   return String(value || "").normalize("NFKD").toLowerCase().replace(/[^a-z0-9]/g,"");
@@ -264,6 +268,8 @@ function selectBike(name){
   bikeProductsSection.hidden = false;
   renderBikeProducts();
   bikeResult.textContent = "Showing products tagged for " + name + ".";
+  bikeButtons.forEach(button=>button.hidden=true);
+  bikeSuggestions.hidden=true;
   bikeProductsSection.scrollIntoView({behavior:"smooth",block:"start"});
 }
 document.getElementById("bikeBack").addEventListener("click",()=>document.getElementById("bikes").scrollIntoView({behavior:"smooth",block:"start"}));
@@ -285,14 +291,16 @@ bikeProductGrid.addEventListener("click",event=>{
 });
 bikeButtons.forEach(button=>button.addEventListener("click",()=>selectBike(button.textContent)));
 bikeSearch.addEventListener("input",()=>{
-  const query = bikeSearch.value.trim().toLowerCase();
-  let visible = 0;
+  const query=normalizeBikeName(bikeSearch.value);
+  let visible=0;
+  bikeSuggestions.hidden=!query;
   bikeButtons.forEach(button=>{
-    const match = button.textContent.toLowerCase().includes(query);
-    button.hidden = !match;
-    if(match) visible++;
+    const name=normalizeBikeName(button.textContent);
+    const match=!!query && name.includes(query);
+    button.hidden=!match;
+    if(match)visible++;
   });
-  bikeResult.textContent = query ? (visible ? visible + " matching bike model(s)." : "No model found. Contact us to request your bike.") : "Choose your bike to explore compatible accessories.";
+  bikeResult.textContent=!query ? "Type a bike name to see matching models." : visible ? visible+" matching bike model(s) — tap one to view compatible products." : "No matching model found. Try a shorter name.";
 });
 
 
