@@ -69,6 +69,10 @@ function renderCart(){
 
 
 const productGrid = document.getElementById("productGrid");
+const bikeProductsSection = document.getElementById("bikeProducts");
+const bikeProductGrid = document.getElementById("bikeProductGrid");
+let selectedBikeModel = "";
+let selectedBikeFilter = "all";
 const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function loadProducts(){
   try {
@@ -76,23 +80,13 @@ async function loadProducts(){
     if(!response.ok) throw new Error("Products unavailable");
     const data = await response.json();
     products.splice(0, products.length, ...(data.items || []));
-    productGrid.innerHTML = products.map(product => {
-      const rawDescription = String(product.description || "");
-      const marker = rawDescription.match(/^\[\[category:(helmet|accessories|riding-gear|apparel)\]\]\s*/i);
-      const explicitCategory = String(product.category || "").toLowerCase();
-      const productName = String(product.name || "");
-      const inferred = /helmet|helmat|helmets/i.test(productName) ? "helmet" : /jacket|glove|protect|riding gear/i.test(productName) ? "riding-gear" : /tee|shirt|apparel/i.test(productName) ? "apparel" : "accessories";
-      const category = marker ? marker[1].toLowerCase() : (["helmet","accessories","riding-gear","apparel"].includes(explicitCategory) ? explicitCategory : inferred);
-      const cleanDescription = rawDescription.replace(/^\[\[category:(helmet|accessories|riding-gear|apparel)\]\]\s*/i, "");
-      const stock = Math.max(0, Number(product.stock) || 0);
-      const image = product.image_url ? '<img src="' + escapeHTML(product.image_url) + '" alt="' + escapeHTML(product.name) + '" loading="lazy">' : '<div class="product-symbol">ED</div>';
-      return '<article class="product-card reveal" data-category="' + category + '"><div class="product-visual">' + image + '</div><div class="product-info"><div><h3>' + escapeHTML(product.name) + '</h3><p>' + escapeHTML(cleanDescription || "ELIXIRDEEP riding essential") + '</p></div><strong>' + money(Number(product.price) || 0) + '</strong></div><button class="add-button" data-id="' + escapeHTML(product.id) + '" data-name="' + escapeHTML(product.name) + '" data-price="' + (Number(product.price) || 0) + '" ' + (stock < 1 ? "disabled" : "") + '>' + (stock < 1 ? "OUT OF STOCK" : "ADD TO BAG") + ' <span>＋</span></button></article>';
-    }).join("") || '<p class="demo-note">New products coming soon. Please check back.</p>';
+    productGrid.innerHTML = products.map(productCardHTML).join('') || '<p class="demo-note">New products coming soon. Please check back.</p>';
     const note = document.querySelector("#shop .demo-note");
     if(note) note.textContent = "Live catalogue and stock availability from ELIXIRDEEP.";
     const active = document.querySelector(".filter.active");
     applyFilter(active ? active.dataset.filter : "all");
     initRevealAnimations(); // Make dynamically loaded product cards visible.
+    if(selectedBikeModel) renderBikeProducts();
   } catch(error) {
     productGrid.innerHTML = '<p class="demo-note">Store catalogue is temporarily unavailable. Please refresh in a moment.</p>';
   }
@@ -103,10 +97,66 @@ setInterval(loadProducts, 60000);
 const bikeSearch = document.getElementById("bikeSearch");
 const bikeResult = document.getElementById("bikeResult");
 const bikeButtons = [...document.querySelectorAll(".bike-tag")];
+
+function productMatchesBike(product, bike){
+  const tags = [...String(product.description || "").matchAll(/\[\[bike:([^\]]+)\]\]/gi)];
+  return tags.some(match => match[1].trim().toLowerCase() === bike.trim().toLowerCase());
+}
+function productCardHTML(product){
+  const raw = String(product.description || "");
+  const marker = raw.match(/^\[\[category:(helmet|accessories|riding-gear|apparel)\]\]\s*/i);
+  const explicit = String(product.category || "").toLowerCase();
+  const name = String(product.name || "");
+  const inferred = /helmet|helmat|helmets/i.test(name) ? "helmet" : /jacket|glove|protect|riding gear/i.test(name) ? "riding-gear" : /tee|shirt|apparel/i.test(name) ? "apparel" : "accessories";
+  const category = marker ? marker[1].toLowerCase() : (["helmet","accessories","riding-gear","apparel"].includes(explicit) ? explicit : inferred);
+  const clean = raw.replace(/^\[\[category:(helmet|accessories|riding-gear|apparel)\]\]\s*/i, "").replace(/\[\[bike:[^\]]+\]\]/gi, "").trim();
+  const stock = Math.max(0, Number(product.stock) || 0);
+  const image = product.image_url ? '<img src="' + escapeHTML(product.image_url) + '" alt="' + escapeHTML(name) + '" loading="lazy">' : '<div class="product-symbol">ED</div>';
+  return '<article class="product-card reveal" data-category="' + category + '"><div class="product-visual">' + image + '</div><div class="product-info"><div><h3>' + escapeHTML(name) + '</h3><p>' + escapeHTML(clean || "ELIXIRDEEP riding essential") + '</p></div><strong>' + money(Number(product.price) || 0) + '</strong></div><button class="add-button" data-id="' + escapeHTML(product.id) + '" data-name="' + escapeHTML(name) + '" data-price="' + (Number(product.price) || 0) + '" ' + (stock < 1 ? "disabled" : "") + '>' + (stock < 1 ? "OUT OF STOCK" : "ADD TO BAG") + ' <span>＋</span></button></article>';
+}
+function renderBikeProducts(){
+  const matched = products.filter(product => productMatchesBike(product, selectedBikeModel));
+  const visible = matched.filter(product => {
+    if(selectedBikeFilter === "all") return true;
+    const text = (String(product.name || "") + " " + String(product.description || "")).toLowerCase();
+    if(selectedBikeFilter === "crash") return /crash.?guard|frame.?slider|engine.?guard/.test(text);
+    if(selectedBikeFilter === "exhaust") return /exhaust|muffler|silencer/.test(text);
+    if(selectedBikeFilter === "riding-gear") return /jacket|glove|protect|riding gear/.test(text);
+    return !/crash.?guard|frame.?slider|engine.?guard|exhaust|muffler|silencer|jacket|glove|protect|riding gear/.test(text);
+  });
+  bikeProductGrid.innerHTML = visible.map(productCardHTML).join("");
+  document.getElementById("bikeProductsEmpty").hidden = visible.length > 0;
+  initRevealAnimations();
+}
 function selectBike(name){
   bikeButtons.forEach(button=>button.classList.toggle("selected",button.textContent===name));
-  bikeResult.textContent = name + " selected. Browse the collection below and confirm part compatibility before ordering.";
+  selectedBikeModel = name;
+  selectedBikeFilter = "all";
+  document.getElementById("bikeProductsTitle").innerHTML = escapeHTML(name) + " <span>ACCESSORIES.</span>";
+  document.getElementById("bikeProductsIntro").textContent = "Crash guards, exhausts and accessories listed for " + name + ". Only products explicitly tagged for this model appear here.";
+  document.querySelectorAll("[data-bike-filter]").forEach(button=>button.classList.toggle("active",button.dataset.bikeFilter==="all"));
+  bikeProductsSection.hidden = false;
+  renderBikeProducts();
+  bikeResult.textContent = "Showing products tagged for " + name + ".";
+  bikeProductsSection.scrollIntoView({behavior:"smooth",block:"start"});
 }
+document.getElementById("bikeBack").addEventListener("click",()=>document.getElementById("bikes").scrollIntoView({behavior:"smooth",block:"start"}));
+document.getElementById("bikeProductFilters").addEventListener("click",event=>{
+  const button=event.target.closest("[data-bike-filter]");
+  if(!button)return;
+  selectedBikeFilter=button.dataset.bikeFilter;
+  document.querySelectorAll("[data-bike-filter]").forEach(item=>item.classList.toggle("active",item===button));
+  renderBikeProducts();
+});
+bikeProductGrid.addEventListener("click",event=>{
+  const button=event.target.closest(".add-button");
+  if(!button || button.disabled)return;
+  playEdSound("add");
+  const existing=cart.find(item=>item.id===button.dataset.id);
+  if(existing)existing.qty+=1;
+  else cart.push({id:button.dataset.id,name:button.dataset.name,price:Number(button.dataset.price),qty:1});
+  renderCart();openCart();
+});
 bikeButtons.forEach(button=>button.addEventListener("click",()=>selectBike(button.textContent)));
 bikeSearch.addEventListener("input",()=>{
   const query = bikeSearch.value.trim().toLowerCase();
