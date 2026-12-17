@@ -98,9 +98,14 @@ const bikeSearch = document.getElementById("bikeSearch");
 const bikeResult = document.getElementById("bikeResult");
 const bikeButtons = [...document.querySelectorAll(".bike-tag")];
 
+function normalizeBikeName(value){
+  return String(value || "").normalize("NFKD").toLowerCase().replace(/[^a-z0-9]/g,"");
+}
 function productMatchesBike(product, bike){
+  const wanted = normalizeBikeName(bike);
+  const category = normalizeBikeName(product.category);
   const tags = [...String(product.description || "").matchAll(/\[\[bike:([^\]]+)\]\]/gi)];
-  return tags.some(match => match[1].trim().toLowerCase() === bike.trim().toLowerCase());
+  return category === wanted || tags.some(match => normalizeBikeName(match[1]) === wanted);
 }
 function productCardHTML(product){
   const raw = String(product.description || "");
