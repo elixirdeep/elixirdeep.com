@@ -46,27 +46,68 @@ function renderCart(){
   } else {
     cartItems.innerHTML = cart.map((item,index)=>`
       <div class="cart-row">
-        <div><strong>${item.name}</strong><small>${item.qty} × ${money(item.price)}</small></div>
+        <div><strong>${escapeHTML(item.name)}</strong><small>${item.qty} × ${money(item.price)}</small></div>
         <div><strong>${money(item.qty*item.price)}</strong><br><button class="remove-item" data-remove="${index}">REMOVE</button></div>
       </div>`).join("");
     cartItems.querySelectorAll("[data-remove]").forEach(button=>button.addEventListener("click",()=>{
       cart.splice(Number(button.dataset.remove),1);renderCart();
     }));
   }
-  const orderText = cart.map(item=>`${item.name} x ${item.qty} — ${money(item.price*item.qty)}`).join("\n");
-  const message = "Hello ELIXIRDEEP, I would like to enquire about this order:\n" + orderText + "\nSubtotal: " + money(subtotal);
-  document.getElementById("orderLink").href = "https://wa.me/918882066357?text=" + encodeURIComponent(message);
-  const upi = new URLSearchParams({pa:"deepak.k357@ptaxis",pn:"DEEPAK KUMAR",am:subtotal.toFixed(2),cu:"INR",tn:"ELIXIRDEEP Order"});
-  const payLink = document.getElementById("payUPI");
-  if (payLink) {
-    payLink.href = "upi://pay?" + upi.toString();
-    payLink.textContent = cart.length ? "PAY NOW • " + money(subtotal) + " ↗" : "PAY NOW ↗";
-    payLink.setAttribute("aria-disabled", cart.length ? "false" : "true");
-    payLink.style.pointerEvents = cart.length ? "auto" : "none";
-    payLink.style.opacity = cart.length ? "1" : ".5";
-  }
+  const startButton=document.getElementById("checkoutStart");
+  if(startButton) startButton.disabled=!cart.length;
 }
 
+const checkoutStart=document.getElementById("checkoutStart");
+const checkoutForm=document.getElementById("checkoutForm");
+checkoutStart?.addEventListener("click",()=>{
+  if(!cart.length)return;
+  checkoutForm.hidden=false;
+  checkoutStart.hidden=true;
+  checkoutForm.scrollIntoView({behavior:"smooth",block:"nearest"});
+});
+checkoutForm?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!cart.length)return;
+  const submit=document.getElementById("submitOrder");
+  const error=document.getElementById("checkoutError");
+  const data=new FormData(checkoutForm);
+  const address=[
+    data.get("house"),data.get("street"),
+    data.get("landmark") ? "Landmark: "+data.get("landmark") : "",
+    data.get("city"),data.get("state"),data.get("pincode")
+  ].filter(Boolean).join(", ");
+  submit.disabled=true;
+  submit.textContent="SAVING ORDER…";
+  error.textContent="";
+  try{
+    const response=await fetch(API_BASE+"/api/orders",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        name:data.get("name"),phone:data.get("phone"),email:data.get("email"),
+        address,items:cart.map(item=>({id:item.id,qty:item.qty}))
+      })
+    });
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.error||"Could not save your order. Please try again.");
+    document.getElementById("paymentOrder").textContent=result.order_number;
+    document.getElementById("paymentTotal").textContent=money(Number(result.total));
+    document.getElementById("payUPI").href=result.upi_url;
+    checkoutForm.hidden=true;
+    document.getElementById("paymentStep").hidden=false;
+  }catch(err){
+    error.textContent=err.message||"Network error. Please try again.";
+    submit.disabled=false;
+    submit.textContent="SAVE DETAILS & CONTINUE TO PAYMENT ↗";
+  }
+});
+document.getElementById("paymentDone")?.addEventListener("click",()=>{
+  document.getElementById("paymentStep").hidden=true;
+  document.getElementById("checkoutSuccess").hidden=false;
+  cart.splice(0,cart.length);
+  renderCart();
+  checkoutStart.hidden=true;
+});
 
 const productGrid = document.getElementById("productGrid");
 const bikeProductsSection = document.getElementById("bikeProducts");
