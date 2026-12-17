@@ -145,3 +145,5 @@ body{background-image:radial-gradient(ellipse at 50% -12%,rgba(215,255,67,.075),
   .cart-drawer{padding-left:16px;padding-right:16px;}
   .checkout-form,.payment-step{margin-bottom:12px;}
 }
+
+.cart-open .music-toggle{display:none!important;}
