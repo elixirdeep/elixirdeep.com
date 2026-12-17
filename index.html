@@ -141,7 +141,34 @@
   <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping bag" aria-hidden="true">
     <div class="cart-head"><div><p class="eyebrow">YOUR SELECTION</p><h2>SHOPPING BAG</h2></div><button id="cartClose" class="close-button" aria-label="Close bag">×</button></div>
     <div id="cartItems" class="cart-items"><p class="empty-cart">Your bag is empty. Find something for your next ride.</p></div>
-    <div class="cart-foot"><div><span>SUBTOTAL</span><strong id="cartTotal">₹0</strong></div><p>Pay securely in your UPI app. After payment, send the payment screenshot and delivery details on WhatsApp.</p><div id="upiPayOptions" class="upi-pay-options"><a class="button button-primary" id="payUPI" href="upi://pay?pa=deepak.k357%40ptaxis&pn=DEEPAK%20KUMAR&cu=INR" aria-disabled="true">PAY VIA UPI APP ↗</a><p class="payment-help">If the UPI app does not open, copy UPI ID: <strong>deepak.k357@ptaxis</strong> and pay manually. Enter the exact cart total shown above.</p></div><a class="button" id="orderLink" href="https://wa.me/918882066357?text=Hello%20ELIXIRDEEP">SEND ORDER ON WHATSAPP ↗</a></div>
+    <div class="cart-foot">
+    <div><span>SUBTOTAL</span><strong id="cartTotal">₹0</strong></div>
+    <p>Your delivery details are collected before you continue to UPI payment.</p>
+    <button class="button button-primary checkout-start" id="checkoutStart" type="button" disabled>CONTINUE TO DELIVERY DETAILS ↗</button>
+    <form id="checkoutForm" class="checkout-form" hidden>
+      <h3>DELIVERY DETAILS</h3>
+      <label for="buyerName">Full name *</label><input id="buyerName" name="name" autocomplete="name" required maxlength="100" placeholder="Your full name">
+      <label for="buyerPhone">Mobile number *</label><input id="buyerPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9+() -]{10,20}" placeholder="10-digit mobile number">
+      <label for="buyerEmail">Email (optional)</label><input id="buyerEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com">
+      <label for="buyerHouse">House / Flat / Building *</label><input id="buyerHouse" name="house" autocomplete="address-line1" required placeholder="House or flat number">
+      <label for="buyerStreet">Street / Area / Locality *</label><input id="buyerStreet" name="street" autocomplete="address-line2" required placeholder="Street, area or locality">
+      <label for="buyerLandmark">Landmark (optional)</label><input id="buyerLandmark" name="landmark" placeholder="Nearby landmark">
+      <label for="buyerPin">Pincode *</label><input id="buyerPin" name="pincode" inputmode="numeric" autocomplete="postal-code" required pattern="[0-9]{6}" maxlength="6" placeholder="6-digit pincode">
+      <label for="buyerCity">City *</label><input id="buyerCity" name="city" autocomplete="address-level2" required placeholder="City">
+      <label for="buyerState">State *</label><input id="buyerState" name="state" autocomplete="address-level1" required placeholder="State">
+      <p class="checkout-error" id="checkoutError" role="alert"></p>
+      <button class="button button-primary" id="submitOrder" type="submit">SAVE DETAILS & CONTINUE TO PAYMENT ↗</button>
+    </form>
+    <div id="paymentStep" class="payment-step" hidden>
+      <h3>ORDER <span id="paymentOrder"></span></h3>
+      <p>Total: <strong id="paymentTotal"></strong></p>
+      <a class="button button-primary" id="payUPI" href="#" rel="nofollow">OPEN UPI APP & PAY ↗</a>
+      <p>UPI ID: <strong>deepak.k357@ptaxis</strong></p>
+      <p class="payment-help">After paying, return here and tap the button below. Your order will remain marked Unpaid until payment is checked.</p>
+      <button class="button" id="paymentDone" type="button">I HAVE COMPLETED PAYMENT</button>
+    </div>
+    <p id="checkoutSuccess" class="checkout-success" hidden>Thank you! Your order details are saved. Payment confirmation is pending verification.</p>
+  </div>
   </aside>
   <button id="musicToggle" class="music-toggle" type="button" aria-pressed="false" aria-label="Play background phonk music"><span class="music-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="musicLabel">PLAY PHONK</span><span class="music-state">♪</span></button>
   <script src="script.js?v=20261217-phonk1"></script>
