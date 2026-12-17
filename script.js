@@ -156,7 +156,8 @@ function renderBikeProducts(){
   });
   bikeProductGrid.innerHTML = visible.map(productCardHTML).join("");
   document.getElementById("bikeProductsEmpty").hidden = visible.length > 0;
-  initProductGalleries(bikeProductGrid);\n  initRevealAnimations();
+  initProductGalleries(bikeProductGrid);
+  initRevealAnimations();
 }
 function selectBike(name){
   bikeButtons.forEach(button=>button.classList.toggle("selected",button.textContent===name));
