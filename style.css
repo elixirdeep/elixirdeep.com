@@ -255,3 +255,29 @@ body{background-image:radial-gradient(ellipse at 50% -12%,rgba(215,255,67,.075),
  font-size:13px!important;
  line-height:1.4!important;
 }
+
+
+/* Accessible swipe-to-pay control and UTR form */
+.swipe-pay{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  width:100%;min-height:64px;padding:8px 58px 8px 18px;box-sizing:border-box;
+  border:1px solid rgba(215,255,67,.75);border-radius:999px;
+  background:linear-gradient(110deg,#d7ff43,#b9e52d);color:#101114;
+  font-weight:800;letter-spacing:1.4px;text-align:center;overflow:hidden;
+  touch-action:pan-y;user-select:none;-webkit-user-select:none;
+  box-shadow:0 0 24px rgba(215,255,67,.22);cursor:grab;
+}
+.swipe-pay:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.38) 48%,transparent 70%);transform:translateX(-120%);animation:swipeShine 3s ease-in-out infinite;pointer-events:none}
+.swipe-pay.is-ready,.swipe-pay.is-complete{box-shadow:0 0 30px rgba(215,255,67,.5)}
+.swipe-pay>span{pointer-events:none}
+.swipe-knob{
+  position:absolute;left:6px;top:6px;bottom:6px;width:50px;border-radius:999px;
+  display:grid;place-items:center;background:#101114;color:#d7ff43;font-size:25px;
+  box-shadow:0 2px 9px rgba(0,0,0,.35);z-index:1;will-change:transform;pointer-events:none;
+}
+.utr-form{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;width:100%;min-width:0;margin-top:18px;padding:16px;box-sizing:border-box;border:1px solid #41464d;border-radius:12px;background:#191c20}
+.utr-form label{font-weight:700;font-size:13px;letter-spacing:.4px}
+.utr-form input{width:100%;min-width:0;box-sizing:border-box;padding:14px;border:1px solid #555d66;border-radius:8px;background:#101114;color:#f4f4f2;font:inherit}
+.utr-form button{width:100%;min-height:52px}
+@keyframes swipeShine{0%,55%{transform:translateX(-120%)}80%,100%{transform:translateX(120%)}}
+@media(prefers-reduced-motion:reduce){.swipe-pay:after{animation:none}}
