@@ -57,3 +57,11 @@ body{background-image:radial-gradient(ellipse at 50% -12%,rgba(215,255,67,.075),
 @media(max-width:800px){.welcome-strip{padding:50px 7vw}.instagram-community{grid-template-columns:1fr;padding-top:65px;padding-bottom:65px}.instagram-links{grid-template-columns:1fr 1fr}}
 @media(max-width:440px){.instagram-links{grid-template-columns:1fr}.instagram-card{min-height:135px}.welcome-strip h2{font-size:42px}}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+/* Model-specific accessory collection */
+.bike-products{background:radial-gradient(ellipse at 85% 5%,rgba(215,255,67,.07),transparent 42%),#111316;border-top:1px solid #343a31;border-bottom:1px solid #343a31}
+.bike-products[hidden]{display:none!important}
+.bike-back{display:inline-block;margin-top:25px;color:var(--ed-lime);cursor:pointer;background:none;border:0}
+.bike-product-filters{margin-top:25px}
+.bike-product-filters .filter{border-radius:999px}
+.bike-tag.selected{box-shadow:0 0 20px rgba(215,255,67,.22)}
