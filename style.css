@@ -65,3 +65,18 @@ body{background-image:radial-gradient(ellipse at 50% -12%,rgba(215,255,67,.075),
 .bike-product-filters{margin-top:25px}
 .bike-product-filters .filter{border-radius:999px}
 .bike-tag.selected{box-shadow:0 0 20px rgba(215,255,67,.22)}
+
+
+/* Multi-photo product carousel: autoplay plus manual controls and touch swipe */
+.product-gallery{position:relative;isolation:isolate}
+.product-gallery .gallery-track{position:absolute;inset:0;overflow:hidden}
+.product-gallery .gallery-track img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .55s ease;pointer-events:none}
+.product-gallery .gallery-track img.active{opacity:1}
+.product-gallery:after{pointer-events:none}
+.gallery-arrow{position:absolute;z-index:3;top:50%;transform:translateY(-50%);width:30px;height:30px;border:1px solid #ffffff80;border-radius:50%;background:#101114b8;color:#fff;font-size:22px;line-height:1;display:grid;place-items:center;padding:0}
+.gallery-prev{left:8px}.gallery-next{right:8px}
+.gallery-dots{position:absolute;z-index:3;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.gallery-dot{width:7px;height:7px;border:0;border-radius:50%;padding:0;background:#ffffff80;box-shadow:0 1px 4px #0008}
+.gallery-dot.active{background:var(--ed-lime);transform:scale(1.25)}
+.gallery-count{position:absolute;z-index:3;right:9px;top:9px;background:#101114bd;color:#fff;padding:4px 7px;border-radius:20px;font-size:9px}
+@media(prefers-reduced-motion:reduce){.product-gallery .gallery-track img{transition:none}}
