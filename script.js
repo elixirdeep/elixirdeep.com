@@ -13,10 +13,10 @@ document.getElementById("menuToggle").addEventListener("click", () => document.g
 document.querySelectorAll("#mainNav a").forEach(a => a.addEventListener("click", () => document.getElementById("mainNav").classList.remove("show")));
 
 function applyFilter(filter){
-  document.querySelectorAll(".product-card").forEach(card => { card.hidden = filter !== "all" && card.dataset.category !== filter; });
+  document.querySelectorAll("#productGrid .product-card").forEach(card => { card.hidden = filter !== "all" && card.dataset.category !== filter; });
 }
-document.querySelectorAll(".filter").forEach(button => button.addEventListener("click", () => {
-  document.querySelectorAll(".filter").forEach(b => b.classList.remove("active"));
+document.querySelectorAll("#shop .filter").forEach(button => button.addEventListener("click", () => {
+  document.querySelectorAll("#shop .filter").forEach(b => b.classList.remove("active"));
   button.classList.add("active"); applyFilter(button.dataset.filter);
 }));
 
