@@ -162,15 +162,22 @@
     <div id="paymentStep" class="payment-step" hidden>
       <h3>ORDER <span id="paymentOrder"></span></h3>
       <p>Total: <strong id="paymentTotal"></strong></p>
-      <a class="button button-primary" id="payUPI" href="#" rel="nofollow">OPEN UPI APP & PAY ↗</a>
       <p>UPI ID: <strong>deepak.k357@ptaxis</strong></p>
-      <p class="payment-help">After paying, return here and tap the button below. Your order will remain marked Unpaid until payment is checked.</p>
-      <button class="button" id="paymentDone" type="button">I HAVE COMPLETED PAYMENT</button>
+      <div class="swipe-pay" id="swipePay" role="button" tabindex="0" aria-label="Swipe to open UPI payment"><span>SWIPE TO PAY</span><b class="swipe-knob" id="swipeKnob">➜</b></div>
+      <a class="button button-primary" id="payUPI" href="#" rel="nofollow" hidden>OPEN UPI APP & PAY ↗</a>
+      <p class="payment-help">Swipe to open any supported UPI app. Pay the exact amount, then return here and submit your UPI reference number.</p>
+      <button class="button" id="paymentDone" type="button">I HAVE PAID — ENTER UTR</button>
+      <form id="utrForm" class="utr-form" hidden>
+        <label for="utrReference">UPI transaction reference / UTR number *</label>
+        <input id="utrReference" name="utr_reference" required minlength="6" maxlength="30" pattern="[A-Za-z0-9]{6,30}" autocomplete="off" placeholder="Enter UPI reference number">
+        <p id="utrError" class="checkout-error" role="alert"></p>
+        <button class="button button-primary" id="submitUtr" type="submit">SUBMIT UTR FOR VERIFICATION ↗</button>
+      </form>
     </div>
     <p id="checkoutSuccess" class="checkout-success" hidden>Thank you! Your order details are saved. Payment confirmation is pending verification.</p>
   </div>
   </aside>
   <button id="musicToggle" class="music-toggle" type="button" aria-pressed="false" aria-label="Play background phonk music"><span class="music-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="musicLabel">PLAY PHONK</span><span class="music-state">♪</span></button>
-  <script src="script.js?v=checkout3"></script>
+  <script src="script.js?v=utr-swipe1"></script>
 </body>
 </html>
