@@ -30,3 +30,30 @@ body{background-image:radial-gradient(ellipse at 50% -12%,rgba(215,255,67,.075),
 .cart-button:hover,.filter:hover{box-shadow:0 0 18px rgba(215,255,67,.18)}
 .contact-payment{box-shadow:0 12px 35px rgba(0,0,0,.22),0 0 24px rgba(215,255,67,.05)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+/* Futuristic welcome, Instagram community and scroll reveals */
+.welcome-strip{padding:62px 8vw 58px;text-align:center;background:linear-gradient(115deg,#15191b,#20251a 50%,#15171a);border-top:1px solid #30372b;border-bottom:1px solid #30372b;position:relative;overflow:hidden}
+.welcome-strip:before{content:"";position:absolute;inset:-60% 20%;background:radial-gradient(ellipse,rgba(215,255,67,.12),transparent 65%);pointer-events:none}
+.welcome-strip .eyebrow,.welcome-strip h2,.welcome-strip>p:last-child{position:relative}
+.welcome-strip h2,.instagram-community h2{font-family:"Barlow Condensed",sans-serif;font-size:clamp(38px,6vw,68px);line-height:.95;margin:0;letter-spacing:.5px}
+.welcome-strip h2 span,.instagram-community h2 span{color:var(--ed-lime);text-shadow:0 0 24px rgba(215,255,67,.28)}
+.welcome-strip>p:last-child,.instagram-community>div:first-child>p:last-child{max-width:650px;margin:18px auto 0;color:#aeb4a8;font-size:13px;line-height:1.8}
+.filters{gap:10px}
+.filter{border-radius:999px;padding:12px 18px}
+.product-card{border-radius:12px;overflow:hidden}
+.product-visual{border-radius:8px}
+.instagram-community{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:35px;background:radial-gradient(ellipse at 15% 50%,rgba(215,255,67,.08),transparent 55%)}
+.instagram-community h2{font-size:clamp(42px,6vw,72px)}
+.instagram-community>div:first-child>p:last-child{margin:18px 0 0}
+.instagram-links{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.instagram-card{min-height:175px;padding:23px;background:linear-gradient(145deg,#242a2d,#171a1d);border:1px solid #444b43;border-radius:12px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;transition:transform .25s,border-color .25s,box-shadow .25s}
+.instagram-card:hover{transform:translateY(-5px);border-color:var(--ed-lime);box-shadow:0 12px 35px rgba(215,255,67,.1)}
+.instagram-card small{font-size:9px;letter-spacing:2px;color:var(--ed-lime);font-weight:800}
+.instagram-card strong{font-family:"Barlow Condensed",sans-serif;font-size:clamp(20px,2.4vw,30px);overflow-wrap:anywhere}
+.instagram-card span{font-size:9px;letter-spacing:1px;color:#c4c9bd}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.is-visible{opacity:1;transform:translateY(0)}
+@media(max-width:800px){.welcome-strip{padding:50px 7vw}.instagram-community{grid-template-columns:1fr;padding-top:65px;padding-bottom:65px}.instagram-links{grid-template-columns:1fr 1fr}}
+@media(max-width:440px){.instagram-links{grid-template-columns:1fr}.instagram-card{min-height:135px}.welcome-strip h2{font-size:42px}}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
