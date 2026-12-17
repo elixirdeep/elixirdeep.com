@@ -59,6 +59,7 @@ function renderCart(){
 
 const checkoutStart=document.getElementById("checkoutStart");
 const checkoutForm=document.getElementById("checkoutForm");
+let activeOrderNumber="";
 checkoutStart?.addEventListener("click",()=>{
   if(!cart.length)return;
   checkoutForm.hidden=false;
@@ -92,6 +93,7 @@ checkoutForm?.addEventListener("submit",async event=>{
     });
     const result=await response.json();
     if(!response.ok)throw new Error(result.error||"Could not save your order. Please try again.");
+    activeOrderNumber=result.order_number;
     document.getElementById("paymentOrder").textContent=result.order_number;
     document.getElementById("paymentTotal").textContent=money(Number(result.total));
     document.getElementById("payUPI").href=result.upi_url;
@@ -103,13 +105,45 @@ checkoutForm?.addEventListener("submit",async event=>{
     submit.textContent="SAVE DETAILS & CONTINUE TO PAYMENT ↗";
   }
 });
-document.getElementById("paymentDone")?.addEventListener("click",()=>{
-  document.getElementById("paymentStep").hidden=true;
-  document.getElementById("checkoutSuccess").hidden=false;
-  cart.splice(0,cart.length);
-  renderCart();
-  checkoutStart.hidden=true;
+const paymentDone=document.getElementById("paymentDone");
+paymentDone?.addEventListener("click",()=>{
+  const form=document.getElementById("utrForm");
+  form.hidden=false;
+  form.scrollIntoView({behavior:"smooth",block:"nearest"});
+  document.getElementById("utrReference")?.focus({preventScroll:true});
 });
+const utrForm=document.getElementById("utrForm");
+utrForm?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const input=document.getElementById("utrReference");
+  const error=document.getElementById("utrError");
+  const submit=document.getElementById("submitUtr");
+  const utr=input.value.trim().toUpperCase();
+  if(!activeOrderNumber){error.textContent="Order reference missing. Please contact support.";return;}
+  submit.disabled=true;submit.textContent="SUBMITTING…";error.textContent="";
+  try{
+    const response=await fetch(API_BASE+"/api/orders/utr",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({order_number:activeOrderNumber,utr_reference:utr})});
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.error||"Could not submit UTR. Please retry.");
+    document.getElementById("paymentStep").hidden=true;
+    document.getElementById("checkoutSuccess").hidden=false;
+    document.getElementById("checkoutSuccess").textContent="Thank you! Your UPI reference has been submitted. Your order remains unpaid until ELIXIRDEEP verifies the payment.";
+    cart.splice(0,cart.length);renderCart();checkoutStart.hidden=true;
+  }catch(err){error.textContent=err.message||"Network error. Please retry.";submit.disabled=false;submit.textContent="SUBMIT UTR FOR VERIFICATION ↗";}
+});
+const swipePay=document.getElementById("swipePay");
+const swipeKnob=document.getElementById("swipeKnob");
+const payUPI=document.getElementById("payUPI");
+if(swipePay&&swipeKnob&&payUPI){
+  let startX=0,offset=0,dragging=false,completed=false;
+  const maxOffset=()=>Math.max(0,swipePay.clientWidth-swipeKnob.offsetWidth-12);
+  const resetSwipe=()=>{offset=0;swipeKnob.style.transform="translateX(0)";swipePay.classList.remove("is-ready");};
+  swipePay.addEventListener("pointerdown",event=>{if(completed)return;dragging=true;startX=event.clientX-offset;swipePay.setPointerCapture?.(event.pointerId);});
+  swipePay.addEventListener("pointermove",event=>{if(!dragging||completed)return;offset=Math.min(maxOffset(),Math.max(0,event.clientX-startX));swipeKnob.style.transform="translateX("+offset+"px)";if(offset>=maxOffset()*.88)swipePay.classList.add("is-ready");else swipePay.classList.remove("is-ready");});
+  swipePay.addEventListener("pointerup",event=>{if(!dragging)return;dragging=false;if(offset>=maxOffset()*.88&&payUPI.href&&payUPI.href!=="#"){completed=true;swipePay.classList.add("is-complete");window.location.href=payUPI.href;}else resetSwipe();});
+  swipePay.addEventListener("pointercancel",()=>{dragging=false;resetSwipe();});
+  swipePay.addEventListener("keydown",event=>{if((event.key==="Enter"||event.key===" ")&&!completed){event.preventDefault();if(payUPI.href&&payUPI.href!=="#")window.location.href=payUPI.href;}});
+}
 
 const productGrid = document.getElementById("productGrid");
 const bikeProductsSection = document.getElementById("bikeProducts");
